@@ -22,9 +22,9 @@ final class PublishHeaderBuilder
     /**
      * @param array<string, mixed> $headers Scalars or list<string> per key
      *
-     * @return array<string, list<string>>
-     *
      * @throws InvalidNatsHeaderException
+     *
+     * @return array<string, list<string>>
      */
     public function buildNamedValues(array $headers, ?string $idempotencyKey = null): array
     {

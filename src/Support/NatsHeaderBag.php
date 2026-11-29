@@ -102,9 +102,9 @@ final class NatsHeaderBag
     }
 
     /**
-     * @return array<string, list<string>>
-     *
      * @throws \LaravelNats\Exceptions\InvalidNatsHeaderException
+     *
+     * @return array<string, list<string>>
      */
     public function toNamedValues(): array
     {

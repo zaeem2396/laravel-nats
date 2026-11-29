@@ -99,7 +99,7 @@ final class NatsV2Gateway
                 try {
                     $body = json_encode($payload, JSON_THROW_ON_ERROR);
                 } catch (JsonException $e) {
-                    throw new InvalidArgumentException('Failed to encode request payload as JSON: '.$e->getMessage(), 0, $e);
+                    throw new InvalidArgumentException('Failed to encode request payload as JSON: ' . $e->getMessage(), 0, $e);
                 }
             } else {
                 $body = MixedTypes::string($payload);
