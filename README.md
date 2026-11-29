@@ -80,7 +80,7 @@ Version map:
 - **1.6.3**: documentation improvements and expanded [`docs/v2/examples`](docs/v2/examples/README.md)
 - **1.6.4**: PHPStan level 9 (max) and mixed-type static analysis fixes
 - **1.6.5**: Laravel 12 compatibility verification; service provider no longer deferred (fixes `nats_basis` dispatch from HTTP requests); `max_in_flight` and delayed `release()` fixes
-- **1.7.0** *(upcoming)*: Message headers (HPUB) — validation, JetStream headers, `request()` headers, inbound accessors ([`docs/v2/HEADERS.md`](docs/v2/HEADERS.md))
+- **1.7.0**: Message headers (HPUB) — validation, JetStream headers, `request()` headers, inbound accessors ([`docs/v2/HEADERS.md`](docs/v2/HEADERS.md))
 
 Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md) · Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 

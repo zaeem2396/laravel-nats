@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- (none)
+
+### Changed
+
+- (none)
+
+### Removed
+
+- (none)
+
+### Documentation
+
+- (none)
+
+## [1.7.0] - 2026-11-29
+
 Message headers (HPUB) as a first-class feature across core publish, JetStream, and request/reply.
 
 ### Added
@@ -447,6 +465,23 @@ Run `composer update zaeem2396/laravel-nats` to upgrade.
 
 Run `composer update zaeem2396/laravel-nats` to upgrade.
 
+### From 1.6.5 to 1.7.0
+
+- **Headers are now first-class on NatsV2.** `publish`, `jetStreamPublish`, and `request` all accept HPUB headers, with the same merge / validation pipeline.
+- **Validation is stricter.** Invalid header names (empty, whitespace, colon, CR/LF) and values with CR/LF now fail fast with `InvalidNatsHeaderException` before any connection is opened.
+- **JetStream callers:** if you were already passing the `$headers` argument as a placeholder, those headers now go on the wire. Pass `[]` (or omit the argument) to keep body-only publishes.
+- **Inbound accessors:** `InboundMessage` now exposes `header()`, `hasHeader()`, `headerValues()`, and `allHeaders()`.
+
+```json
+{
+    "require": {
+        "zaeem2396/laravel-nats": "^1.7.0"
+    }
+}
+```
+
+Run `composer update zaeem2396/laravel-nats` to upgrade.
+
 ### From 1.6.4 to 1.6.5
 
 - **No public API changes.** Patch release: Laravel 12 compatibility verification plus service provider and queue fixes.
@@ -575,7 +610,8 @@ Run `composer update zaeem2396/laravel-nats` to upgrade.
 
 ---
 
-[Unreleased]: https://github.com/zaeem2396/laravel-nats/compare/v1.6.5...HEAD
+[Unreleased]: https://github.com/zaeem2396/laravel-nats/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/zaeem2396/laravel-nats/compare/v1.6.5...v1.7.0
 [1.6.5]: https://github.com/zaeem2396/laravel-nats/compare/v1.6.4...v1.6.5
 [1.6.4]: https://github.com/zaeem2396/laravel-nats/compare/v1.6.3...v1.6.4
 [1.6.3]: https://github.com/zaeem2396/laravel-nats/compare/v1.6.2...v1.6.3

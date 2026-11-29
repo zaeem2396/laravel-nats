@@ -15,13 +15,11 @@ Package releases follow [Semantic Versioning](https://semver.org/). See [CHANGEL
 | 1.6.3 | — | Documentation improvements and expanded examples (shipped) |
 | 1.6.4 | — | PHPStan level 9 (max) and mixed-type static analysis fixes (shipped) |
 | 1.6.5 | — | Laravel 12 compatibility verification; eager service provider and queue fixes (shipped) |
-| 1.7.0 | — | Message headers (HPUB): validation, JetStream, request/reply, inbound accessors (in progress) |
+| 1.7.0 | — | Message headers (HPUB): validation, JetStream, request/reply, inbound accessors (shipped) |
 
 ## Current stable
 
-**v1.6.5** — Laravel 12 compatibility verification; eager service provider (HTTP queue dispatch), `max_in_flight` and delayed `release()` fixes; `basis-company/nats` ^1.0.3.
-
-**Next:** **v1.7.0** — Message headers support.
+**v1.7.0** — Message headers (HPUB) across core publish, JetStream, and request/reply; validation plus inbound header accessors.
 
 ## Upgrade path
 
