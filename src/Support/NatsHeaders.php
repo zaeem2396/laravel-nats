@@ -6,11 +6,14 @@ namespace LaravelNats\Support;
 
 /**
  * Small case-insensitive helpers for NATS/HPUB header arrays.
+ *
+ * Accepts flat `array<string, string>` (inbound basis payloads) and named-value
+ * `array<string, list<string>>` (publish / ADR-4 multi-value) shapes.
  */
 final class NatsHeaders
 {
     /**
-     * @param array<string, string> $headers
+     * @param array<string, string|list<string>> $headers
      */
     public static function has(array $headers, string $name): bool
     {
@@ -18,18 +21,49 @@ final class NatsHeaders
     }
 
     /**
-     * @param array<string, string> $headers
+     * First value for the header (case-insensitive), or null when missing/empty.
+     *
+     * @param array<string, string|list<string>> $headers
      */
     public static function get(array $headers, string $name): ?string
     {
-        $key = self::findKey($headers, $name);
-        if ($key === null) {
+        $values = self::getAll($headers, $name);
+        if ($values === []) {
             return null;
         }
 
-        $value = $headers[$key];
+        $value = $values[0];
 
         return $value !== '' ? $value : null;
+    }
+
+    /**
+     * All values for the header (case-insensitive). Empty when missing.
+     *
+     * @param array<string, string|list<string>> $headers
+     *
+     * @return list<string>
+     */
+    public static function getAll(array $headers, string $name): array
+    {
+        $key = self::findKey($headers, $name);
+        if ($key === null) {
+            return [];
+        }
+
+        $value = $headers[$key];
+        if (is_array($value)) {
+            $out = [];
+            foreach ($value as $item) {
+                if (is_string($item)) {
+                    $out[] = $item;
+                }
+            }
+
+            return $out;
+        }
+
+        return [(string) $value];
     }
 
     /**
@@ -49,7 +83,7 @@ final class NatsHeaders
     }
 
     /**
-     * @param array<string, string> $headers
+     * @param array<string, string|list<string>> $headers
      */
     private static function findKey(array $headers, string $name): ?string
     {
