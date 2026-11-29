@@ -15,7 +15,6 @@ use LaravelNats\Laravel\NatsV2Gateway;
 use LaravelNats\Message\MultiHeaderPayload;
 use LaravelNats\Outbox\NatsOutboxDispatcher;
 use LaravelNats\Publisher\Contracts\NatsPublisherContract;
-use LaravelNats\Publisher\NatsPublisher;
 use LaravelNats\Security\SubjectAclChecker;
 use LaravelNats\Subscriber\Contracts\NatsSubscriberContract;
 

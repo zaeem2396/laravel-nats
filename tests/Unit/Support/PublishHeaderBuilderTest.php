@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Basis\Nats\Message\Payload;
 use Illuminate\Config\Repository;
 use LaravelNats\Exceptions\InvalidNatsHeaderException;
 use LaravelNats\Message\MultiHeaderPayload;
@@ -38,7 +39,7 @@ it('builds named values and preserves multi-value keys', function (): void {
 it('returns a plain payload when there are no headers', function (): void {
     $payload = makeHeaderBuilder()->toPayload('body');
 
-    expect($payload)->toBeInstanceOf(Basis\Nats\Message\Payload::class)
+    expect($payload)->toBeInstanceOf(Payload::class)
         ->and($payload)->not->toBeInstanceOf(MultiHeaderPayload::class)
         ->and($payload->body)->toBe('body');
 });
