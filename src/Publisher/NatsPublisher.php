@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace LaravelNats\Publisher;
 
-use Basis\Nats\Message\Payload;
 use Basis\Nats\Message\Publish;
 use Illuminate\Contracts\Config\Repository;
 use JsonException;
 use LaravelNats\Connection\ConnectionManager;
+use LaravelNats\Exceptions\InvalidNatsHeaderException;
 use LaravelNats\Exceptions\PublishException;
 use LaravelNats\Observability\Contracts\NatsMetricsContract;
 use LaravelNats\Publisher\Contracts\NatsPublisherContract;
@@ -92,7 +92,7 @@ final class NatsPublisher implements NatsPublisherContract
                 throw $e;
             }
 
-            if ($e instanceof SubjectNotAllowedException) {
+            if ($e instanceof SubjectNotAllowedException || $e instanceof InvalidNatsHeaderException) {
                 throw $e;
             }
 
