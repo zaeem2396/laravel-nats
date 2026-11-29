@@ -103,9 +103,14 @@ final class NatsHeaderBag
 
     /**
      * @return array<string, list<string>>
+     *
+     * @throws \LaravelNats\Exceptions\InvalidNatsHeaderException
      */
     public function toNamedValues(): array
     {
-        return PublishHeaderNormalizer::toNamedValues($this->headers);
+        $named = PublishHeaderNormalizer::toNamedValues($this->headers);
+        NatsHeaderValidator::assertNamedValues($named);
+
+        return $named;
     }
 }

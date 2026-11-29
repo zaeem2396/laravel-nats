@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LaravelNats\Core\Protocol;
 
+use LaravelNats\Support\NatsHeaderValidator;
+
 /**
  * CommandBuilder constructs NATS protocol commands.
  *
@@ -85,6 +87,17 @@ final class CommandBuilder
         array $headers,
         ?string $replyTo = null,
     ): string {
+        $named = [];
+        foreach ($headers as $key => $value) {
+            if (! is_string($key)) {
+                continue;
+            }
+            $named[$key] = is_array($value)
+                ? array_map(static fn ($v): string => (string) $v, $value)
+                : [(string) $value];
+        }
+        NatsHeaderValidator::assertNamedValues($named);
+
         $headerBlock = $this->buildHeaders($headers);
         $headerSize = strlen($headerBlock);
         $totalSize = $headerSize + strlen($payload);

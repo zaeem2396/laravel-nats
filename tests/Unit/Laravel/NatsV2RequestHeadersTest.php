@@ -15,6 +15,8 @@ use LaravelNats\Laravel\NatsV2Gateway;
 use LaravelNats\Message\MultiHeaderPayload;
 use LaravelNats\Outbox\NatsOutboxDispatcher;
 use LaravelNats\Publisher\Contracts\NatsPublisherContract;
+use LaravelNats\Publisher\NatsPublisher;
+use LaravelNats\Security\SubjectAclChecker;
 use LaravelNats\Subscriber\Contracts\NatsSubscriberContract;
 
 function makeRequestGateway(Client $client): NatsV2Gateway
@@ -27,7 +29,9 @@ function makeRequestGateway(Client $client): NatsV2Gateway
             'idempotency' => ['header_name' => 'Nats-Idempotency-Key'],
             'connection_selection' => ['subject_prefixes' => []],
             'outbox' => ['batch_size' => 100, 'stop_on_failure' => true],
-            'jetstream' => ['pull' => ['default_batch' => 10, 'default_expires' => 0.5]],
+            'observability' => ['metrics_enabled' => false],
+            'acl' => ['enabled' => false],
+            'jetstream' => ['pull' => ['default_batch' => 10, 'default_expires' => 0.5], 'presets' => []],
             'connections' => [
                 'default' => ['host' => '127.0.0.1', 'port' => 4222],
             ],
@@ -39,16 +43,20 @@ function makeRequestGateway(Client $client): NatsV2Gateway
         'default' => $client,
     ]);
 
+    $acl = new SubjectAclChecker($config);
+    $publisher = Mockery::mock(NatsPublisherContract::class);
+    $subscriber = Mockery::mock(NatsSubscriberContract::class);
+
     return new NatsV2Gateway(
         $connections,
-        Mockery::mock(NatsPublisherContract::class),
-        Mockery::mock(NatsSubscriberContract::class),
-        Mockery::mock(BasisJetStreamPublisher::class),
-        Mockery::mock(PullConsumerBatch::class),
-        Mockery::mock(BasisStreamProvisioner::class),
+        $publisher,
+        $subscriber,
+        new BasisJetStreamPublisher($connections, $config, $acl),
+        new PullConsumerBatch($connections),
+        new BasisStreamProvisioner($connections, $config),
         $config,
         new ConnectionSelector($config),
-        Mockery::mock(NatsOutboxDispatcher::class),
+        new NatsOutboxDispatcher($publisher),
     );
 }
 
