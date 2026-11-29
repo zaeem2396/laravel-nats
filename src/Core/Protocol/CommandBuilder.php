@@ -89,16 +89,16 @@ final class CommandBuilder
     ): string {
         $named = [];
         foreach ($headers as $key => $value) {
-            if (! is_string($key)) {
+            if (! is_string($key) || $key === '') {
                 continue;
             }
             $named[$key] = is_array($value)
-                ? array_map(static fn ($v): string => (string) $v, $value)
+                ? array_values(array_map(static fn ($v): string => (string) $v, $value))
                 : [(string) $value];
         }
         NatsHeaderValidator::assertNamedValues($named);
 
-        $headerBlock = $this->buildHeaders($headers);
+        $headerBlock = $this->buildHeaders($named);
         $headerSize = strlen($headerBlock);
         $totalSize = $headerSize + strlen($payload);
 

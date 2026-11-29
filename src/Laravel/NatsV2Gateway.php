@@ -10,6 +10,7 @@ use Basis\Nats\Message\Payload;
 use Basis\Nats\Stream\Stream;
 use Illuminate\Contracts\Config\Repository;
 use InvalidArgumentException;
+use JsonException;
 use LaravelNats\Connection\ConnectionManager;
 use LaravelNats\Connection\ConnectionSelector;
 use LaravelNats\Exceptions\NatsNoRespondersException;
@@ -95,7 +96,11 @@ final class NatsV2Gateway
             } elseif (is_string($payload)) {
                 $body = $payload;
             } elseif (is_array($payload)) {
-                $body = json_encode($payload, JSON_THROW_ON_ERROR);
+                try {
+                    $body = json_encode($payload, JSON_THROW_ON_ERROR);
+                } catch (JsonException $e) {
+                    throw new InvalidArgumentException('Failed to encode request payload as JSON: '.$e->getMessage(), 0, $e);
+                }
             } else {
                 $body = MixedTypes::string($payload);
             }

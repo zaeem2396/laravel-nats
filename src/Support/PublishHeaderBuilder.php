@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaravelNats\Support;
 
+use Basis\Nats\Message\Payload;
 use Illuminate\Contracts\Config\Repository;
 use LaravelNats\Exceptions\InvalidNatsHeaderException;
 use LaravelNats\Message\MultiHeaderPayload;
@@ -58,12 +59,12 @@ final class PublishHeaderBuilder
      *
      * @throws InvalidNatsHeaderException
      */
-    public function toPayload(string $body, array $headers = [], ?string $idempotencyKey = null): MultiHeaderPayload|\Basis\Nats\Message\Payload
+    public function toPayload(string $body, array $headers = [], ?string $idempotencyKey = null): Payload
     {
         $named = $this->buildNamedValues($headers, $idempotencyKey);
 
         if ($named === []) {
-            return new \Basis\Nats\Message\Payload($body);
+            return new Payload($body);
         }
 
         return new MultiHeaderPayload($body, $named);

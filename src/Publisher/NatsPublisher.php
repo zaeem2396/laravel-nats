@@ -63,14 +63,16 @@ final class NatsPublisher implements NatsPublisherContract
             $envelope = MessageEnvelope::create($subject, $data, $version, $idempotencyKey);
             $body = json_encode($envelope->toArray(), JSON_THROW_ON_ERROR);
 
+            // Validate / merge headers before opening a connection.
+            $payloadMessage = (new PublishHeaderBuilder($this->config))
+                ->toPayload($body, $headers, $idempotencyKey);
+
             $client = $this->connections->connection($connection);
             $basisConnection = $client->connection;
             if ($basisConnection === null) {
                 throw new LogicException('NATS client is disconnected; cannot publish.');
             }
 
-            $payloadMessage = (new PublishHeaderBuilder($this->config))
-                ->toPayload($body, $headers, $idempotencyKey);
             $basisConnection->sendMessage(new Publish([
                 'subject' => $subject,
                 'payload' => $payloadMessage,
