@@ -25,3 +25,11 @@ it('ignores empty names and empty values when adding', function (): void {
         ->and(NatsHeaders::putIfMissing([], 'traceparent', ''))->toBe([])
         ->and(NatsHeaders::putIfMissing([], 'traceparent', null))->toBe([]);
 });
+
+it('reads multi-value named headers', function (): void {
+    $headers = ['X-Trace' => ['a', 'b']];
+
+    expect(NatsHeaders::get($headers, 'x-trace'))->toBe('a')
+        ->and(NatsHeaders::getAll($headers, 'X-TRACE'))->toBe(['a', 'b'])
+        ->and(NatsHeaders::getAll($headers, 'missing'))->toBe([]);
+});

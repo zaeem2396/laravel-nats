@@ -10,6 +10,7 @@ use Basis\Nats\Message\Payload;
 use Basis\Nats\Stream\Stream;
 use Illuminate\Contracts\Config\Repository;
 use InvalidArgumentException;
+use JsonException;
 use LaravelNats\Connection\ConnectionManager;
 use LaravelNats\Connection\ConnectionSelector;
 use LaravelNats\Exceptions\NatsNoRespondersException;
@@ -26,6 +27,8 @@ use LaravelNats\Publisher\Contracts\NatsPublisherContract;
 use LaravelNats\Subscriber\Contracts\NatsSubscriberContract;
 use LaravelNats\Subscriber\InboundMessage;
 use LaravelNats\Support\MixedTypes;
+use LaravelNats\Support\PublishHeaderBuilder;
+use LaravelNats\Support\PublishHeaderNormalizer;
 
 /**
  * Facade root for the v2 NATS stack (basis-company/nats envelope publisher + subscriber).
@@ -53,34 +56,12 @@ final class NatsV2Gateway
      */
     public function publish(string $subject, array $payload, array $headers = [], ?string $connection = null): void
     {
-        $normalized = [];
-        foreach ($headers as $key => $value) {
-            if (! is_string($key) || $key === '') {
-                continue;
-            }
-            if (is_array($value)) {
-                $list = [];
-                foreach ($value as $item) {
-                    if ($item === null) {
-                        continue;
-                    }
-                    $list[] = is_string($item) ? $item : (string) $item;
-                }
-                if ($list !== []) {
-                    $normalized[$key] = $list;
-                }
-
-                continue;
-            }
-            if ($value === null) {
-                $normalized[$key] = '';
-
-                continue;
-            }
-            $normalized[$key] = MixedTypes::string($value);
-        }
-
-        $this->publisher->publish($subject, $payload, $normalized, $this->selectConnection($subject, $connection));
+        $this->publisher->publish(
+            $subject,
+            $payload,
+            PublishHeaderNormalizer::toNamedValues($headers),
+            $this->selectConnection($subject, $connection),
+        );
     }
 
     /**
@@ -94,18 +75,39 @@ final class NatsV2Gateway
      * When the server returns header Status-Code 503 (no responders), {@see NatsNoRespondersException} is thrown.
      * Enable no-responder headers on the server/account where applicable.
      *
+     * @param array<string, mixed> $headers Optional HPUB headers on the request (scalars or list<string> per key)
+     *
      * @throws NatsNoRespondersException
      * @throws NatsRequestTimeoutException
+     * @throws \LaravelNats\Exceptions\InvalidNatsHeaderException
      */
     public function request(
         string $subject,
         mixed $payload,
         float $timeoutSeconds = 5.0,
         ?string $connection = null,
+        array $headers = [],
     ): Payload {
-        $client = $this->connections->connection($this->selectConnection($subject, $connection));
         $state = new BasisRequestState();
 
+        if ($headers !== []) {
+            if ($payload instanceof Payload) {
+                $body = $payload->body;
+            } elseif (is_string($payload)) {
+                $body = $payload;
+            } elseif (is_array($payload)) {
+                try {
+                    $body = json_encode($payload, JSON_THROW_ON_ERROR);
+                } catch (JsonException $e) {
+                    throw new InvalidArgumentException('Failed to encode request payload as JSON: ' . $e->getMessage(), 0, $e);
+                }
+            } else {
+                $body = MixedTypes::string($payload);
+            }
+            $payload = (new PublishHeaderBuilder($this->config))->toPayload($body, $headers);
+        }
+
+        $client = $this->connections->connection($this->selectConnection($subject, $connection));
         $client->request($subject, $payload, function (Payload $replyPayload, ?string $replyTo) use ($subject, $state): void {
             $code = $replyPayload->getHeader('Status-Code');
             if ($code === '503') {

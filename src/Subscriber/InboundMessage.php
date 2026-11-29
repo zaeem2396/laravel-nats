@@ -128,6 +128,42 @@ final class InboundMessage
         return NatsHeaders::get($this->headers, $headerName ?? TraceContextHeaders::TRACESTATE);
     }
 
+    /**
+     * First matching header value (case-insensitive), or null when missing/empty.
+     */
+    public function header(string $name): ?string
+    {
+        return NatsHeaders::get($this->headers, $name);
+    }
+
+    /**
+     * Whether a header is present (case-insensitive), including an empty string value.
+     */
+    public function hasHeader(string $name): bool
+    {
+        return NatsHeaders::has($this->headers, $name);
+    }
+
+    /**
+     * All values for a header name (case-insensitive). Basis inbound payloads are typically single-valued.
+     *
+     * @return list<string>
+     */
+    public function headerValues(string $name): array
+    {
+        return NatsHeaders::getAll($this->headers, $name);
+    }
+
+    /**
+     * Raw header map as delivered by the client (keys preserve wire casing).
+     *
+     * @return array<string, string>
+     */
+    public function allHeaders(): array
+    {
+        return $this->headers;
+    }
+
     private function headerIgnoringCase(string $name): ?string
     {
         return NatsHeaders::get($this->headers, $name);

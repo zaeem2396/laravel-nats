@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 use LaravelNats\Core\Protocol\CommandBuilder;
+use LaravelNats\Exceptions\InvalidNatsHeaderException;
 
 beforeEach(function (): void {
     $this->builder = new CommandBuilder;
@@ -134,6 +135,11 @@ describe('HPUB command', function (): void {
         expect($command)->toContain('BREAKFAST: donut')
             ->and($command)->toContain('BREAKFAST: eggs')
             ->and($command)->toContain('Yum!');
+    });
+
+    it('rejects invalid header names', function (): void {
+        expect(fn () => $this->builder->publishWithHeaders('s', 'p', ['Bad Name' => 'x']))
+            ->toThrow(InvalidNatsHeaderException::class);
     });
 });
 

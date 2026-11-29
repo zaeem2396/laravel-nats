@@ -41,6 +41,20 @@ it('exposes request and correlation ids from headers case-insensitively', functi
         ->and($m->correlationId())->toBe('cid-1');
 });
 
+it('exposes generic header accessors', function (): void {
+    $p = new Payload('{}', [
+        'X-Custom' => 'value-1',
+        'Empty' => '',
+    ], 'subj', null);
+    $m = InboundMessage::fromPayload($p, null);
+
+    expect($m->hasHeader('x-custom'))->toBeTrue()
+        ->and($m->header('X-CUSTOM'))->toBe('value-1')
+        ->and($m->headerValues('x-custom'))->toBe(['value-1'])
+        ->and($m->header('missing'))->toBeNull()
+        ->and($m->allHeaders())->toHaveKey('X-Custom');
+});
+
 it('exposes W3C trace context headers', function (): void {
     $p = new Payload('{}', [
         'TraceParent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',

@@ -71,7 +71,7 @@ Automatic reconnect inside **basis-company/nats** (when `reconnect` is true on t
 
 ## Headers
 
-String values; sent as HPUB when non-empty. **Request-ID / correlation:** [CORRELATION.md](CORRELATION.md). **Trace context:** [TRACE_CONTEXT.md](TRACE_CONTEXT.md). Use `NatsHeaderBag` for fluent header construction.
+String values or `list<string>` for multi-value lines; sent as HPUB when non-empty. From **1.7.0**, the same headers work on **`publish`**, **`jetStreamPublish`**, and **`request`**, with protocol validation — [HEADERS.md](HEADERS.md). **Request-ID / correlation:** [CORRELATION.md](CORRELATION.md). **Trace context:** [TRACE_CONTEXT.md](TRACE_CONTEXT.md). Use `NatsHeaderBag` for fluent header construction.
 
 ## Errors
 

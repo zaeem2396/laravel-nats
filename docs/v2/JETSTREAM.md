@@ -39,7 +39,7 @@ NatsV2::jetStreamPublish(
 );
 ```
 
-**Headers:** The basis JetStream publish path in this package is body-focused today. For **HPUB** headers (including correlation IDs), use **`NatsV2::publish`** to the same subject, or embed trace metadata in **`data`**. See [CORRELATION.md](CORRELATION.md).
+**Headers (1.7.0+):** `NatsV2::jetStreamPublish(..., $headers)` sends **HPUB** headers through the same pipeline as core publish (validation, optional correlation / trace / idempotency). See [HEADERS.md](HEADERS.md) and [CORRELATION.md](CORRELATION.md).
 
 ### Pull consumers
 

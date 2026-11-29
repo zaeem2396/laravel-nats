@@ -7,14 +7,18 @@ namespace LaravelNats\JetStream;
 use Illuminate\Contracts\Config\Repository;
 use JsonException;
 use LaravelNats\Connection\ConnectionManager;
+use LaravelNats\Exceptions\InvalidNatsHeaderException;
 use LaravelNats\Exceptions\PublishException;
 use LaravelNats\Security\Exceptions\SubjectNotAllowedException;
 use LaravelNats\Security\SubjectAclChecker;
 use LaravelNats\Support\MessageEnvelope;
 use LaravelNats\Support\MixedTypes;
+use LaravelNats\Support\PublishHeaderBuilder;
 
 /**
  * Publishes to subjects captured by a JetStream stream using basis {@see \Basis\Nats\Stream\Stream}.
+ *
+ * Headers are sent as NATS HPUB via {@see PublishHeaderBuilder} (same pipeline as core {@see \LaravelNats\Publisher\NatsPublisher}).
  */
 final class BasisJetStreamPublisher
 {
@@ -27,9 +31,11 @@ final class BasisJetStreamPublisher
 
     /**
      * @param array<string, mixed> $payload Application payload (wrapped when {@see $useEnvelope} is true)
-     * @param array<string, string> $headers Reserved for a future HPUB path; JetStream publish in basis is body-only today
+     * @param array<string, mixed> $headers Scalars or list<string> per key (ADR-4 multi-value HPUB lines)
      *
      * @throws PublishException
+     * @throws InvalidNatsHeaderException
+     * @throws SubjectNotAllowedException
      */
     public function publish(
         string $streamName,
@@ -40,17 +46,13 @@ final class BasisJetStreamPublisher
         array $headers = [],
         ?string $connection = null,
     ): void {
-        unset($headers);
-
         try {
             $this->subjectAcl->assertPublishAllowed($subject);
 
-            $manager = new BasisJetStreamManager($this->connections, $connection);
-            $stream = $manager->stream($streamName, $connection);
+            $idempotencyKey = null;
             if ($useEnvelope) {
                 $version = MixedTypes::string($this->config->get('nats_basis.envelope_version', 'v1'), 'v1');
                 $data = $payload;
-                $idempotencyKey = null;
                 if (array_key_exists('idempotency_key', $data)) {
                     $raw = $data['idempotency_key'];
                     unset($data['idempotency_key']);
@@ -68,10 +70,17 @@ final class BasisJetStreamPublisher
                 $body = json_encode($payload, JSON_THROW_ON_ERROR);
             }
 
+            // Validate / merge headers before opening a JetStream connection.
+            $wirePayload = (new PublishHeaderBuilder($this->config))
+                ->toPayload($body, $headers, $idempotencyKey);
+
+            $manager = new BasisJetStreamManager($this->connections, $connection);
+            $stream = $manager->stream($streamName, $connection);
+
             if ($waitForAck) {
-                $stream->publish($subject, $body);
+                $stream->publish($subject, $wirePayload);
             } else {
-                $stream->put($subject, $body);
+                $stream->put($subject, $wirePayload);
             }
         } catch (JsonException $e) {
             throw new PublishException(
@@ -84,7 +93,7 @@ final class BasisJetStreamPublisher
                 throw $e;
             }
 
-            if ($e instanceof SubjectNotAllowedException) {
+            if ($e instanceof SubjectNotAllowedException || $e instanceof InvalidNatsHeaderException) {
                 throw $e;
             }
 
