@@ -7,21 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Message headers (HPUB) as a first-class feature across core publish, JetStream, and request/reply.
+
 ### Added
 
-- (none)
+- **`InvalidNatsHeaderException`** and **`NatsHeaderValidator`:** reject empty header names and names/values containing CR, LF, colon (names), or whitespace (names) before a connection is opened.
+- **`PublishHeaderBuilder`:** shared normalize → validate → merge (correlation / trace / idempotency) → `Payload` / `MultiHeaderPayload` pipeline used by core publish, JetStream, and request.
+- **JetStream HPUB headers:** `NatsV2::jetStreamPublish(..., $headers)` now sends headers (previously discarded).
+- **`NatsV2::request(..., array $headers = [])`:** optional fifth argument attaches HPUB headers to the request payload.
+- **`InboundMessage` accessors:** `header()`, `hasHeader()`, `headerValues()`, `allHeaders()`.
+- **`NatsHeaders::getAll()`:** reads multi-value named header maps as well as flat inbound maps.
 
 ### Changed
 
-- (none)
-
-### Removed
-
-- (none)
+- **`NatsPublisher`** uses `PublishHeaderBuilder` instead of an inline merge path; invalid headers propagate as `InvalidNatsHeaderException` (not wrapped in `PublishException`).
+- **Legacy `CommandBuilder::publishWithHeaders`** and **`NatsHeaderBag::toNamedValues()`** run the same validation rules.
+- **`NatsV2::publish`** normalizes headers via `PublishHeaderNormalizer` only (validation still happens in the publisher).
 
 ### Documentation
 
-- (none)
+- New [`docs/v2/HEADERS.md`](docs/v2/HEADERS.md); updates to GUIDE, FAQ, JETSTREAM, CLIENT_FEATURES, INDEX, and the v2 README.
+
+### Upgrade notes
+
+- Apps that passed invalid header names (spaces, colons, CR/LF) or values with CR/LF will now fail at publish/request time with `InvalidNatsHeaderException`.
+- JetStream callers that already passed a `$headers` argument will start emitting HPUB; omit the argument (or pass `[]`) to keep body-only publishes.
 
 ## [1.6.5] - 2026-10-13
 

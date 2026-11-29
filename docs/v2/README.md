@@ -14,6 +14,7 @@ The **NatsV2** stack (package **1.3.0+** for pub/sub; **1.4.0+** for basis JetSt
 - [Observability](OBSERVABILITY.md)
 - [Security & ACL](SECURITY.md) (1.5.0+)
 - [Client protocol features](CLIENT_FEATURES.md) (cluster seeds, request/no responders, headers, drain helper)
+- [Message headers (HPUB)](HEADERS.md) (validation, JetStream, request/reply, inbound accessors) (1.7.0+)
 - [Trace context](TRACE_CONTEXT.md) (W3C `traceparent` / `tracestate`) (1.6.0+)
 - [Connection selection](CONNECTION_SELECTION.md) (subject-prefix routing to named connections) (1.6.0+)
 - [Outbox recipe](OUTBOX.md) (1.6.0+)

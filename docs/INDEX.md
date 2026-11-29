@@ -24,6 +24,7 @@ Use this page as the quick-access map for package docs.
 - observability: [`v2/OBSERVABILITY.md`](v2/OBSERVABILITY.md)
 - idempotency: [`v2/IDEMPOTENCY.md`](v2/IDEMPOTENCY.md)
 - correlation headers: [`v2/CORRELATION.md`](v2/CORRELATION.md)
+- message headers (HPUB): [`v2/HEADERS.md`](v2/HEADERS.md)
 - trace context: [`v2/TRACE_CONTEXT.md`](v2/TRACE_CONTEXT.md)
 - protocol features: [`v2/CLIENT_FEATURES.md`](v2/CLIENT_FEATURES.md)
 
